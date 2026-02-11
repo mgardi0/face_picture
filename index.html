@@ -3,163 +3,164 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>وێنەگرتن 📸</title>
+    <title>تۆ وەک مانگی</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     
     <style>
-        body {
+        body, html {
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
             font-family: 'Vazirmatn', sans-serif;
-            background-color: #000;
-            height: 100vh;
+            background-color: #000; /* ڕەشی ساف */
             overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
+            flex-direction: column;
         }
 
-        /* بەشی کامێرا */
-        .camera-screen {
-            position: fixed;
+        /* ١. شاشەی سەرەتا (سادە) */
+        #startScreen {
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: center;
+            align-items: center;
             z-index: 10;
-            background: #000;
-            transition: opacity 1s ease;
+            transition: opacity 0.5s;
         }
 
-        /* چوارچێوەی کامێرا */
-        .focus-frame {
-            width: 250px;
-            height: 350px;
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            position: relative;
-            margin-bottom: 30px;
+        h1 {
+            color: #fff;
+            font-weight: 300;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
         }
 
-        /* گۆشەکانی چوارچێوە */
-        .focus-frame::before, .focus-frame::after {
-            content: '';
+        p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* دوگمەی باشە */
+        .btn-ok {
             position: absolute;
-            width: 20px;
-            height: 20px;
-            border-color: #fff;
-            border-style: solid;
+            bottom: 50px;
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-family: inherit;
             transition: all 0.3s;
         }
 
-        .focus-frame::before { top: -2px; left: -2px; border-width: 4px 0 0 4px; }
-        .focus-frame::after { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; }
-
-        h2 { color: white; margin-bottom: 10px; font-weight: 300; }
-        p { color: #aaa; margin-bottom: 30px; font-size: 0.9rem; }
-
-        .shutter-btn {
-            width: 70px;
-            height: 70px;
-            border-radius: 50%;
-            background: white;
-            border: 5px solid rgba(255, 255, 255, 0.3);
-            cursor: pointer;
-            transition: transform 0.1s;
+        .btn-ok:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.95);
         }
-        .shutter-btn:active { transform: scale(0.9); }
 
-        /* فلاشی سپی */
-        .flash-overlay {
+        /* ٢. پەردەی سپی (Flash) */
+        #whiteFlash {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: white;
-            z-index: 20;
+            z-index: 20; /* لە سەرووی هەموویانە */
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.1s ease-out; /* زوو سپی دەبێت */
         }
 
-        /* بەشی ئەنجام (مانگ) */
-        .moon-screen {
+        /* ٣. وێنەی مانگ */
+        #moonImage {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: url('https://images.unsplash.com/photo-1479090225537-b32f36246940?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+            /* وێنەیەکی کوالێتی بەرز */
+            background-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=2074&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            z-index: 5; /* لە ژێر پەردە سپییەکە */
+            opacity: 0;
             display: flex;
-            flex-direction: column;
             justify-content: center;
-            align-items: center;
-            opacity: 0; /* سەرەتا دیار نییە */
-            z-index: 5;
-            transition: opacity 2s ease-in; /* هێواش دەردەکەوێت */
+            align-items: flex-end; /* نووسینەکە لە خوارەوە بێت */
+            padding-bottom: 100px;
         }
 
         .moon-text {
             color: white;
             font-size: 2rem;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
-            margin-top: 200px; /* بۆ ئەوەی نەچێتە سەر مانگەکە زۆر */
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            font-weight: bold;
             opacity: 0;
             transform: translateY(20px);
-            transition: all 1s ease 1s; /* دوا دەکەوێت */
+            transition: all 2s ease;
         }
 
     </style>
 </head>
 <body>
 
-    <div class="camera-screen" id="cameraUI">
-        <div class="focus-frame"></div>
-        <h2>ئادەی خۆت جوان بکە! 😉</h2>
-        <p>زەردەخەنە بکە و سەیری کامێرا بکە...</p>
-        <button class="shutter-btn" onclick="takePicture()"></button>
-        <p style="margin-top: 10px;">باشە (کلیک بکە)</p>
+    <div id="startScreen">
+        <h1>ئادەی خۆت جوان بکە ئەزیزم ❤️</h1>
+        <p>زەردەخەنەیەکی جوان بکە...</p>
+        
+        <button class="btn-ok" onclick="capturePhoto()">باشە</button>
     </div>
 
-    <div class="flash-overlay" id="flash"></div>
+    <div id="whiteFlash"></div>
 
-    <div class="moon-screen" id="moonUI">
-        <h1 class="moon-text">تۆش وەک مانگ وای! 🌙❤️</h1>
+    <div id="moonImage">
+        <div class="moon-text">تۆش وەک مانگ وای! 🌙</div>
     </div>
 
-    <audio id="shutterSound" src="https://www.soundjay.com/mechanical/camera-shutter-click-01.mp3"></audio>
+    <audio id="cameraSound" src="https://www.soundjay.com/mechanical/camera-shutter-click-08.mp3"></audio>
 
     <script>
-        function takePicture() {
-            const flash = document.getElementById('flash');
-            const cameraUI = document.getElementById('cameraUI');
-            const moonUI = document.getElementById('moonUI');
+        function capturePhoto() {
+            const startScreen = document.getElementById('startScreen');
+            const flash = document.getElementById('whiteFlash');
+            const moon = document.getElementById('moonImage');
+            const sound = document.getElementById('cameraSound');
             const text = document.querySelector('.moon-text');
-            const sound = document.getElementById('shutterSound');
 
             // ١. لێدانی دەنگ
-            sound.play().catch(e => console.log("Sound blocked"));
+            sound.play().catch(e => console.log("Sound error"));
 
-            // ٢. لێدانی فلاش (سپی بوون)
+            // ٢. شاشە دەبێت بە سپی (یەک چرکە)
+            flash.style.transition = 'none'; // بێ دواکەوتن
             flash.style.opacity = '1';
 
-            // ٣. دوای کەمێک، کامێراکە لابدە و فلاشەکە کاڵ کەرەوە
+            // ٣. گۆڕانکارییەکان لەژێر سپییەکە
             setTimeout(() => {
-                cameraUI.style.display = 'none'; // کامێرا نامێنێت
-                flash.style.transition = 'opacity 3s ease-out'; // هێواش کاڵ دەبێتەوە
-                flash.style.opacity = '0'; 
+                startScreen.style.display = 'none'; // لابردنی نووسینی سەرەتا
+                moon.style.opacity = '1'; // ئامادەکردنی مانگەکە
                 
-                // ٤. دەرکەوتنی مانگ
-                moonUI.style.opacity = '1';
-                
-                // ٥. دەرکەوتنی نووسینەکە
-                text.style.opacity = '1';
-                text.style.transform = 'translateY(0)';
-            }, 200);
+                // ٤. لابردنی سپییەکە بە هێواشی (Fade Out)
+                flash.style.transition = 'opacity 4s ease-in-out';
+                flash.style.opacity = '0';
+
+                // ٥. دەرکەوتنی نووسینی مانگەکە
+                setTimeout(() => {
+                    text.style.opacity = '1';
+                    text.style.transform = 'translateY(0)';
+                }, 1000);
+
+            }, 100);
         }
     </script>
 </body>
